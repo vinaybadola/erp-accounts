@@ -1,9 +1,3 @@
-
-// FOR FRONTEND MAPPING PART: "DSR", path: "/dsr?form=create",
-// FOR BACKEND MAPPING PART:
-// moduleName: "dsr", url: "/dsr", action: ["CREATE", "UPDATE", "READ"], exceptions: ["canViewAll"]
-
-
 import { SHOW_DEV } from "@/config/getEnvVariables";
 import { ROUTES } from "@/constants/routes";
 import { API_ENDPOINTS } from "@/constants/api";
@@ -62,6 +56,13 @@ export const customerNavCategories = [
         path: billing.pcdClosure.root,
         moduleName: "PCD Ready order module",
         url: billingApi.readyOrder.all,
+        action: ["READ"],
+      },
+      {
+        name: "Self Use Orders",
+        path: billing.selfUseOrders,
+        moduleName: "PCD Ready order module",
+        url: "/admin",
         action: ["READ"],
       },
       {
@@ -143,87 +144,87 @@ export const customerNavCategories = [
   },
 
   // DEV ONLY MENUS
-  ...((SHOW_DEV)
-    ? [
-      {
-        category: "AccountD",
-        items: [
-          {
-            name: "View Circuit D",
-            path: billing.demo.viewCircuit,
-            moduleName: "dsr",
-            url: "/dsr",
-            action: ["CREATE", "UPDATE"],
-            exceptions: ["canViewAll"],
-          },
-          {
-            name: "Outstanding Report D",
-            path: billing.demo.outstandingReport,
-            moduleName: "dsr",
-            url: "/dsr",
-            action: ["READ"],
-            exceptions: ["canViewAll"],
-          },
-          {
-            name: "Billing Sell Report D",
-            path: billing.demo.billingReport,
-            moduleName: "dsr",
-            url: "/dsr",
-            action: ["READ"],
-            exceptions: ["canViewAll"],
-          },
-          {
-            name: "Receipt Report D",
-            path: billing.demo.receiptReport,
-            moduleName: "dsr",
-            url: "/dsr",
-            action: ["READ"],
-            exceptions: ["canViewAll"],
-          },
-          {
-            name: "Bulk Update D",
-            path: billing.demo.bulkUpdate,
-            moduleName: "dsr",
-            url: "/dsr",
-            action: ["READ"],
-            exceptions: ["canViewAll"],
-          },
-        ],
-      },
-      {
-        category: "Collection",
-        items: [
-          {
-            name: "Outstanding Report",
-            path: billing.collectionOutstandingReport,
-            moduleName: "dsr",
-            url: "/dsr",
-            action: ["READ"],
-            exceptions: ["canViewAll"],
-          },
-          {
-            name: "Test Page",
-            path: ROUTES.customers.testPage,
-            moduleName: "dsr",
-            url: "/dsr",
-            action: ["READ"],
-            exceptions: ["canViewAll"],
-          },
-        ],
-      },
-      {
-        category: "Generator",
-        items: [
-          {
-            name: "Monthly Bill Generator",
-            path: `${billing.generator}?orderId=`,
-            moduleName: "dsr",
-            url: "/dsr",
-            action: ["CREATE", "UPDATE"],
-            exceptions: ["canViewAll"],
-          },
-        ],
-      },
-    ]
-    : []),
+  // ...((SHOW_DEV)
+  //   ? [
+  //     {
+  //       category: "AccountD",
+  //       items: [
+  //         {
+  //           name: "View Circuit D",
+  //           path: billing.demo.viewCircuit,
+  //           moduleName: "dsr",
+  //           url: "/dsr",
+  //           action: ["CREATE", "UPDATE"],
+  //           exceptions: ["canViewAll"],
+  //         },
+  //         {
+  //           name: "Outstanding Report D",
+  //           path: billing.demo.outstandingReport,
+  //           moduleName: "dsr",
+  //           url: "/dsr",
+  //           action: ["READ"],
+  //           exceptions: ["canViewAll"],
+  //         },
+  //         {
+  //           name: "Billing Sell Report D",
+  //           path: billing.demo.billingReport,
+  //           moduleName: "dsr",
+  //           url: "/dsr",
+  //           action: ["READ"],
+  //           exceptions: ["canViewAll"],
+  //         },
+  //         {
+  //           name: "Receipt Report D",
+  //           path: billing.demo.receiptReport,
+  //           moduleName: "dsr",
+  //           url: "/dsr",
+  //           action: ["READ"],
+  //           exceptions: ["canViewAll"],
+  //         },
+  //         {
+  //           name: "Bulk Update D",
+  //           path: billing.demo.bulkUpdate,
+  //           moduleName: "dsr",
+  //           url: "/dsr",
+  //           action: ["READ"],
+  //           exceptions: ["canViewAll"],
+  //         },
+  //       ],
+  //     },
+  //     {
+  //       category: "Collection",
+  //       items: [
+  //         {
+  //           name: "Outstanding Report",
+  //           path: billing.collectionOutstandingReport,
+  //           moduleName: "dsr",
+  //           url: "/dsr",
+  //           action: ["READ"],
+  //           exceptions: ["canViewAll"],
+  //         },
+  //         {
+  //           name: "Test Page",
+  //           path: ROUTES.customers.testPage,
+  //           moduleName: "dsr",
+  //           url: "/dsr",
+  //           action: ["READ"],
+  //           exceptions: ["canViewAll"],
+  //         },
+  //       ],
+  //     },
+  //     {
+  //       category: "Generator",
+  //       items: [
+  //         {
+  //           name: "Monthly Bill Generator",
+  //           path: `${billing.generator}?orderId=`,
+  //           moduleName: "dsr",
+  //           url: "/dsr",
+  //           action: ["CREATE", "UPDATE"],
+  //           exceptions: ["canViewAll"],
+  //         },
+  //       ],
+  //     },
+  //   ]
+  //   : []),
 ];

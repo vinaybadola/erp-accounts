@@ -117,7 +117,7 @@ const ProductSelect = ({ summary = {}, selected = '', onChange }) => {
           ${open ? 'ring-2 ring-offset-1 ring-slate-300' : ''}
         `}
       >
-        {/* Colour marker */}
+        {/* Color marker */}
         <span
           className={`
             h-2.5 w-2.5 shrink-0 rounded-full
@@ -126,7 +126,7 @@ const ProductSelect = ({ summary = {}, selected = '', onChange }) => {
         />
 
         <span className="flex-1 truncate">
-          {selectedItem ? selectedItem.code : 'Filter by Product'}
+          {selectedItem ? selectedItem.code : 'Product'}
         </span>
 
         {/* Count badge — solid, bold, tabular so 25 vs 26 is instantly readable */}

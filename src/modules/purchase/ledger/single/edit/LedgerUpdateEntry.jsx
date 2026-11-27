@@ -68,7 +68,7 @@ const TRANSACTION_TYPES = [
 // (amount is auto-fetched from the calculate-tds-rate API, not typed manually)
 const FORM_TRANSACTION_TYPES = TRANSACTION_TYPES.filter((t) => t.value !== 'TDS_PROVISION');
 
-const SUB_TYPES =[
+const SUB_TYPES = [
   { value: 'MANUAL_ADJUSTMENT', label: 'Manual Adjustment' },
   { value: 'ADVANCE', label: 'Advance' },
   { value: 'REVERSAL', label: 'Reversal' },
@@ -190,7 +190,7 @@ async function postMonthlyRemarks(billId, remarks) {
   const res = await fetch(
     `${API_BACKEND_URL}${API_ENDPOINTS.purchase.monthly.remarks}/${billId}`,
     {
-      method: 'POST', headers: apiHeaders(), credentials: 'include',
+      method: 'PATCH', headers: apiHeaders(), credentials: 'include',
       body: JSON.stringify({ remarks }),
     },
   );
@@ -1388,7 +1388,7 @@ const LedgerUpdateEntry = () => {
           </span>
         </div>
 
-        <BillTabs billIds={billIds} activeTab={activeTab} setActiveTab={setActiveTab}/>
+        <BillTabs billIds={billIds} activeTab={activeTab} setActiveTab={setActiveTab} />
 
         <BillPanel
           key={billIds[activeTab]}

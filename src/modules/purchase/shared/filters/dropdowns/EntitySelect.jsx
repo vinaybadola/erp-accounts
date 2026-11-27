@@ -28,7 +28,7 @@ const EntitySelect = ({ summary = {}, selected = '', onChange }) => {
   }, []);
 
   const selectedEntity = ENTITY_ALIASES.find(e => getId(summary[e.alias]) === selected && selected !== '');
-  const triggerLabel   = selectedEntity ? selectedEntity.alias : 'Filter by Entity';
+  const triggerLabel   = selectedEntity ? selectedEntity.alias : 'Purchase Entity';
   const triggerColor   = selectedEntity ? selectedEntity.color : null;
   const triggerCount   = selectedEntity ? (summary[selectedEntity.alias]?.count ?? 0) : null;
 
@@ -38,7 +38,7 @@ const EntitySelect = ({ summary = {}, selected = '', onChange }) => {
   };
 
   return (
-    <div ref={ref} className="relative flex-1 min-w-[200px]">
+    <div ref={ref} className="relative flex-1 min-w-50">
 
       {/* ── Trigger ── */}
       <button

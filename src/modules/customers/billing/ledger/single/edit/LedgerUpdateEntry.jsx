@@ -192,7 +192,7 @@ async function postMonthlyRemarks(billId, remarks) {
   const res = await fetch(
     `${API_BACKEND_URL}${API_ENDPOINTS.customers.billing.monthly.remarks}/${billId}`,
     {
-      method: 'POST', headers: apiHeaders(), credentials: 'include',
+      method: 'PATCH', headers: apiHeaders(), credentials: 'include',
       body: JSON.stringify({ remarks }),
     },
   );
@@ -1289,9 +1289,9 @@ function BillTabs({ billIds, activeTab, setActiveTab }) {
             {i + 1}
           </span>
           Bill {i + 1}
-          <span className={`font-mono text-[11px] ${activeTab === i ? 'text-gray-400' : 'text-gray-300'}`}>
+          {/* <span className={`font-mono text-[11px] ${activeTab === i ? 'text-gray-400' : 'text-gray-300'}`}>
             …{id.slice(-5)}
-          </span>
+          </span> */}
         </button>
       ))}
     </div>

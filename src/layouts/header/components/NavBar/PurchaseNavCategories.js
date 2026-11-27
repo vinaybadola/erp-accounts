@@ -141,34 +141,34 @@ export const purchaseNavCategories = [
   // DEV ONLY MENUS -- mirrors the SHOW_DEV-gated Collection/Generator entries in
   // Customer's CustomerNavCategories.js (the legacy "AccountD"/"Test Page" demo items are
   // intentionally not mirrored -- they have no wired-up Purchase pages).
-  ...(SHOW_DEV
-    ? [
-      {
-        category: "Collection",
-        items: [
-          {
-            name: "Outstanding Report",
-            path: purchase.collectionOutstandingReport,
-            moduleName: "dsr",
-            url: "/dsr",
-            action: ["READ"],
-            exceptions: ["canViewAll"],
-          },
-        ],
-      },
-      {
-        category: "Generator",
-        items: [
-          {
-            name: "Monthly Bill Generator",
-            path: `${purchase.generator}?orderId=`,
-            moduleName: "dsr",
-            url: "/dsr",
-            action: ["CREATE", "UPDATE"],
-            exceptions: ["canViewAll"],
-          },
-        ],
-      },
-    ]
-    : []),
+  // ...(SHOW_DEV
+  //   ? [
+  //     {
+  //       category: "Collection",
+  //       items: [
+  //         {
+  //           name: "Outstanding Report",
+  //           path: purchase.collectionOutstandingReport,
+  //           moduleName: "dsr",
+  //           url: "/dsr",
+  //           action: ["READ"],
+  //           exceptions: ["canViewAll"],
+  //         },
+  //       ],
+  //     },
+  //     {
+  //       category: "Generator",
+  //       items: [
+  //         {
+  //           name: "Monthly Bill Generator",
+  //           path: `${purchase.generator}?orderId=`,
+  //           moduleName: "dsr",
+  //           url: "/dsr",
+  //           action: ["CREATE", "UPDATE"],
+  //           exceptions: ["canViewAll"],
+  //         },
+  //       ],
+  //     },
+  //   ]
+  //   : []),
 ];

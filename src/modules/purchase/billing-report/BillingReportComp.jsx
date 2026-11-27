@@ -50,15 +50,15 @@ const BillingReportComp = () => {
   });
 
   const apiSummary = {
-    totalOrders:  data?.summary?.totalOrders  || 0,
-    billing:      data?.summary?.billing      || 0,
+    totalOrders: data?.summary?.totalOrders || 0,
+    billing: data?.summary?.billing || 0,
     openingAdjustment: data?.summary?.openingAdjustment || 0,
-    miscCharge:   data?.summary?.miscCharge   || 0,
-    creditNote:   data?.summary?.creditNote   || 0,
-    netBilling:   data?.summary?.netBilling   || 0,
-    orderType:    data?.summary?.orderType    || data?.summary?.orderTypeCounts || {},
-    productCode:  data?.summary?.productCode  || data?.summary?.productCounts  || {},
-    entity:       data?.summary?.entity       || data?.summary?.entityCounts   || {},
+    miscCharge: data?.summary?.miscCharge || 0,
+    creditNote: data?.summary?.creditNote || 0,
+    netBilling: data?.summary?.netBilling || 0,
+    orderType: data?.summary?.orderType || data?.summary?.orderTypeCounts || {},
+    productCode: data?.summary?.productCode || data?.summary?.productCounts || {},
+    entity: data?.summary?.entity || data?.summary?.entityCounts || {},
   };
 
   const totalCount = pagination?.total || 0;
@@ -116,7 +116,7 @@ const BillingReportComp = () => {
             <button
               type="button"
               onClick={handleResetFilters}
-              className="font-medium font-bold items-center py-3 text-blue-600 hover:text-blue-700 hover:underline"
+              className="font-bold items-center py-3 text-blue-600 hover:text-blue-700 hover:underline"
               title="Refresh report"
             >
               <RotateCw className="h-5 w-5" />

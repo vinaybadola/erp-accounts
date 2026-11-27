@@ -13,6 +13,7 @@ export const CUSTOMER_ROUTES = {
       orderHistory: `${BILLING_BASE}/account/pcd-closure/order-history`,
     },
     terminateOrders: `${BILLING_BASE}/account/terminate-orders`,
+    selfUseOrders: `${BILLING_BASE}/account/self-use-orders`,
     orderLinks: `${BILLING_BASE}/account/order-links`,
     bulkPayment: `${BILLING_BASE}/account/bulk-payment`,
     bulkTransactions: `${BILLING_BASE}/account/bulk-transactions`,

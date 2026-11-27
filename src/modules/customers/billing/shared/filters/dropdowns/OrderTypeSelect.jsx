@@ -8,8 +8,8 @@ import { ChevronDown, Check } from 'lucide-react';
              (dark text on 50-tint ≈ 12:1 contrast — very easy to read)
    soft    : active row background in the dropdown
    pill    : the count badge — solid, saturated, high contrast.
-             All colours use 600–700 with white text (≥5:1).
-   dot     : saturated marker for quick colour recognition
+             All colors use 600–700 with white text (≥5:1).
+   dot     : saturated marker for quick color recognition
 
    FUTURE COLORS IF REQUIRED :
     Add a new order type with a pale color (yellow, lime, cyan-300), 
@@ -130,11 +130,11 @@ const OrderTypeSelect = ({ summary = {}, totalCount = 0, selected = '', onChange
           ${open ? 'ring-2 ring-offset-1 ring-slate-300' : ''}
         `}
       >
-        {/* Colour marker */}
+        {/* Color marker */}
         <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${triggerTokens.dot}`} />
 
         <span className="flex-1 truncate">
-          {selectedItem ? selectedItem.label : 'All Order'}
+          {selectedItem ? selectedItem.label : 'Order type'}
         </span>
 
         {/* Count badge — solid, bold, tabular so 25 vs 26 is instantly readable */}

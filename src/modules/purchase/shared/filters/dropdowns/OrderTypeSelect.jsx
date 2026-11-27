@@ -8,8 +8,8 @@ import { ChevronDown, Check } from 'lucide-react';
              (dark text on 50-tint ≈ 12:1 contrast — very easy to read)
    soft    : active row background in the dropdown
    pill    : the count badge — solid, saturated, high contrast.
-             All colours use 600–700 with white text (≥5:1).
-   dot     : saturated marker for quick colour recognition
+             All colors use 600–700 with white text (≥5:1).
+   dot     : saturated marker for quick color recognition
 
    FUTURE COLORS IF REQUIRED :
     Add a new order type with a pale color (yellow, lime, cyan-300), 
@@ -114,7 +114,7 @@ const OrderTypeSelect = ({ summary = {}, totalCount = 0, selected = '', onChange
   const triggerTokens = selectedItem ?? ALL;
 
   return (
-    <div ref={ref} className="relative flex-1 min-w-[200px]">
+    <div ref={ref} className="relative flex-1 min-w-50">
       {/* ── Trigger ─────────────────────────────────────────── */}
       <button
         type="button"
@@ -130,17 +130,17 @@ const OrderTypeSelect = ({ summary = {}, totalCount = 0, selected = '', onChange
           ${open ? 'ring-2 ring-offset-1 ring-slate-300' : ''}
         `}
       >
-        {/* Colour marker */}
+        {/* Color marker */}
         <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${triggerTokens.dot}`} />
 
         <span className="flex-1 truncate">
-          {selectedItem ? selectedItem.label : 'All Order'}
+          {selectedItem ? selectedItem.label : 'Order type'}
         </span>
 
         {/* Count badge — solid, bold, tabular so 25 vs 26 is instantly readable */}
         <span
           className={`
-            shrink-0 min-w-[32px] rounded-full px-2.5 py-0.5
+            shrink-0 min-w-8 rounded-full px-2.5 py-0.5
             text-center text-sm font-bold tabular-nums shadow-sm
             ${triggerTokens.pill}
           `}
@@ -181,7 +181,7 @@ const OrderTypeSelect = ({ summary = {}, totalCount = 0, selected = '', onChange
             <span className="flex-1 text-left">All Order</span>
             <span
               className={`
-                min-w-[32px] rounded-full px-2.5 py-0.5 text-center
+                min-w-8 rounded-full px-2.5 py-0.5 text-center
                 text-sm font-bold tabular-nums
                 ${!selected ? ALL.pill : 'bg-slate-100 text-slate-600'}
               `}
@@ -217,7 +217,7 @@ const OrderTypeSelect = ({ summary = {}, totalCount = 0, selected = '', onChange
 
                 <span
                   className={`
-                    min-w-[32px] rounded-full px-2.5 py-0.5 text-center
+                    min-w-8 rounded-full px-2.5 py-0.5 text-center
                     text-sm font-bold tabular-nums
                     ${isActive ? item.pill : 'bg-slate-100 text-slate-600'}
                   `}

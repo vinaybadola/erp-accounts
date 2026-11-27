@@ -32,6 +32,7 @@ export const CUSTOMER_API = {
       all: '/billing/sale/ready-order/all',
       base: '/billing/sale/ready-order',
       modify: '/billing/sale/ready-order/modify',
+      selfApproval: '/billing/sale/ready-order/self-approval',
     },
     monthly: {
       generate: '/billing/sale/monthly/generate',

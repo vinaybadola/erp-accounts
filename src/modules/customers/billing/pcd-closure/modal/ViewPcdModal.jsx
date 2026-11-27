@@ -8,6 +8,7 @@ import {
 import { API_BACKEND_URL } from '@/config/getEnvVariables';
 import { API_ENDPOINTS } from '@/constants/api';
 import { formatDateDisplay, formatINR } from '../../shared/buildListParams/utils';
+import { formatDateTime } from '@/common/dateFormat';
 
 
 // ─── Design Tokens ─────────────────────────────────────────────────────────────
@@ -214,7 +215,7 @@ const ViewPcdModal = () => {
           <div className="flex items-center gap-3">
             <button
               onClick={() => router.back()}
-              className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
+              className="p-2 hover:bg-gray-100 cursor-pointer rounded-lg transition-colors"
               title="Go back"
             >
               <ArrowLeft className="w-5 h-5 text-gray-600" />
@@ -267,7 +268,18 @@ const ViewPcdModal = () => {
           </SectionCard>
         </div>
 
-        {/* Row 2 — Installation Addresses */}
+        {/* Row 2 — Self use details */}
+        {(order?.selfApprovalStatus === 'APPROVED' || order?.selfApprovalStatus === 'PENDING') && (
+          <SectionCard icon={<MapPin className={SECTION_ICON_CLS} />} title="Self use details">
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
+              <Detail label="Approval status" value={`${order?.selfApprovalStatus}`} />
+              <Detail label="Approval At" value={`${formatDateTime(order?.selfApprovalAt)}` || "N/A"} />
+              <Detail label="Approval actor" value={`${order?.selfApprovalBy?.name || "N/A"} - ${order?.selfApprovalBy?.email || "N/A"}`} />
+            </div>
+          </SectionCard>
+        )}
+
+        {/* Row 3 — Installation Addresses */}
         <SectionCard icon={<MapPin className={SECTION_ICON_CLS} />} title="Installation Addresses">
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
             {(order.installationAddress || []).map(addr => (
@@ -276,7 +288,7 @@ const ViewPcdModal = () => {
           </div>
         </SectionCard>
 
-        {/* Row 3 — GST Summary */}
+        {/* Row 4 — GST Summary */}
         <SectionCard icon={<ReceiptText className={SECTION_ICON_CLS} />} title="GST Summary">
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3">
             <GstCell label="Total Basic" value={formatINR(summary.totalBasic)} />
@@ -290,7 +302,7 @@ const ViewPcdModal = () => {
           </div>
         </SectionCard>
 
-        {/* Row 4 — Billing Items */}
+        {/* Row 5 — Billing Items */}
         <SectionCard icon={<FileSpreadsheet className={SECTION_ICON_CLS} />} title={`Billing Items (${billingItems.length})`}>
           {billingItems.length === 0 ? (
             <div className="text-center py-10">

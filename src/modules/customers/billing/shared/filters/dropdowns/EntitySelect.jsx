@@ -123,11 +123,11 @@ const EntitySelect = ({ summary = {}, selected = '', onChange }) => {
           ${open ? 'ring-2 ring-offset-1 ring-slate-300' : ''}
         `}
       >
-        {/* Colour marker */}
+        {/* Color marker */}
         <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${triggerTokens.dot}`} />
 
         <span className="flex-1 truncate">
-          {selectedItem ? selectedItem.alias : 'Filter by Entity'}
+          {selectedItem ? selectedItem.alias : 'Sale Entity'}
         </span>
 
         {/* Count badge — solid, bold, tabular so 17 vs 18 is instantly readable */}

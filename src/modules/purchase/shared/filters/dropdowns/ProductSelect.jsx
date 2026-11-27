@@ -11,7 +11,7 @@ import { ChevronDown, Check } from 'lucide-react';
              Orange/Teal/Violet use 600–700 with white text (≥5:1).
              ILL+H8 uses a light amber pill with near-black text
              because white-on-yellow is never readable.
-   dot     : saturated marker for quick colour recognition
+   dot     : saturated marker for quick color recognition
    ───────────────────────────────────────────────────────────── */
 const PRODUCT_CODES = [
   {
@@ -104,7 +104,7 @@ const ProductSelect = ({ summary = {}, selected = '', onChange }) => {
           ${open ? 'ring-2 ring-offset-1 ring-slate-300' : ''}
         `}
       >
-        {/* Colour marker */}
+        {/* Color marker */}
         <span
           className={`
             h-2.5 w-2.5 shrink-0 rounded-full
@@ -113,7 +113,7 @@ const ProductSelect = ({ summary = {}, selected = '', onChange }) => {
         />
 
         <span className="flex-1 truncate">
-          {selectedItem ? selectedItem.code : 'Filter by Product'}
+          {selectedItem ? selectedItem.code : 'Product'}
         </span>
 
         {/* Count badge — solid, bold, tabular so 25 vs 26 is instantly readable */}
