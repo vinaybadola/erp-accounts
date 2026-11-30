@@ -37,9 +37,9 @@ const OutStandingReportComp = () => {
       companyGroupHandled.current = true;
       setFilter({ companyGroupId, page: 1 });
 
-      const params = new URLSearchParams(searchParams.toString());
-      params.delete('companyGroupId');
-      router.replace(`?${params.toString()}`, { scroll: false });
+      // const params = new URLSearchParams(searchParams.toString());
+      // params.delete('companyGroupId');
+      // router.replace(`?${params.toString()}`, { scroll: false });
     }
   }, [companyGroupId, setFilter, router, searchParams]);
 

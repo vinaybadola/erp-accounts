@@ -7,6 +7,7 @@ import {
   Check,
   Eye,
   FileSearch,
+  History,
   Loader2,
   RotateCcw,
   RotateCw,
@@ -23,20 +24,20 @@ import { formatDateDisplay, formatINR } from '../shared/buildListParams/utils';
 import { formatDateTime } from '@/common/dateFormat';
 
 const DEFAULT_LIMIT = 100;
-const SEARCH_DEBOUNCE_MS = 400; // wait for the user to pause typing before hitting the API
+const SEARCH_DEBOUNCE_MS = 400;
 
 const STATUS_TABS = [
   { value: '', label: 'All' },
   { value: 'PENDING', label: 'Pending' },
-  { value: 'APPROVE', label: 'Approved' },
-  { value: 'REJECT', label: 'Rejected' },
+  { value: 'APPROVED', label: 'Approved' },
+  { value: 'REJECTED', label: 'Rejected' },
 ];
 
 const TABLE_HEADINGS = [
   'Order ID',
-  'customer company',
+  'Customer company',
   'Sale entity',
-  'order type',
+  'Order type',
   'Product',
   'Capacity',
   'Per mb monthly rate',
@@ -118,6 +119,29 @@ const StatusBadge = ({ status }) => {
   );
 };
 
+const RUN_STATUS_STYLES = {
+  COMPLETED: 'bg-emerald-50 text-emerald-700 ring-emerald-600/20',
+  FAILED: 'bg-rose-50 text-rose-700 ring-rose-600/20',
+  PENDING: 'bg-amber-50 text-amber-700 ring-amber-600/20',
+  PROCESSING: 'bg-indigo-50 text-indigo-700 ring-indigo-600/20',
+  PAID: 'bg-emerald-50 text-emerald-700 ring-emerald-600/20',
+  SKIPPED: 'bg-amber-50 text-amber-700 ring-amber-600/20',
+};
+
+const RunStatusBadge = ({ status }) => (
+  <Chip className={RUN_STATUS_STYLES[status] || 'bg-slate-50 text-slate-600 ring-slate-500/20'}>
+    {status || 'Unknown'}
+  </Chip>
+);
+
+const formatBillingMonth = (month, year) => {
+  if (!month || !year) return '–';
+  return new Date(Number(year), Number(month) - 1).toLocaleDateString('en-IN', {
+    month: 'long',
+    year: 'numeric',
+  });
+};
+
 const Chip = ({ children, className = 'bg-slate-50 text-slate-700 ring-slate-500/20' }) => (
   <span className={`inline-flex items-center rounded-md px-2 py-0.5 text-xs font-semibold ring-1 ring-inset ${className}`}>
     {children}
@@ -154,6 +178,7 @@ const SelfUseOrdersComp = () => {
   const router = useRouter();
   const searchInputRef = useRef(null);
   const debounceTimerRef = useRef(null);
+  const runHistoryRequestRef = useRef(0);
 
   const [orders, setOrders] = useState([]);
   const [pagination, setPagination] = useState({ page: 1, limit: DEFAULT_LIMIT, total: 0 });
@@ -166,6 +191,7 @@ const SelfUseOrdersComp = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [confirmation, setConfirmation] = useState(null);
+  const [runHistory, setRunHistory] = useState(null);
   const [submitting, setSubmitting] = useState(false);
 
   const fetchOrders = useCallback(
@@ -273,6 +299,52 @@ const SelfUseOrdersComp = () => {
     router.push(`${ROUTES.customers.billing.pcdClosure.view}?pcdId=${encodeURIComponent(order._id)}`);
   };
 
+  const openRunHistory = async (order) => {
+    const requestId = runHistoryRequestRef.current + 1;
+    runHistoryRequestRef.current = requestId;
+
+    console.log('order', order);
+
+    if (!order._id) {
+      setRunHistory({ order, runs: [], loading: false, error: 'Billing read ID is not available for this order.' });
+      return;
+    }
+
+    setRunHistory({ order, runs: [], loading: true, error: '' });
+    try {
+      const response = await fetch(
+        `${API_BACKEND_URL}${API_ENDPOINTS.customers.billing.readyOrder.selfApproval}/${encodeURIComponent(order._id)}/runs`,
+        { credentials: 'include' }
+      );
+      const json = await response.json();
+      if (!response.ok || json.success === false) {
+        throw new Error(json.message || `Failed to load runs (${response.status})`);
+      }
+
+      if (requestId !== runHistoryRequestRef.current) return;
+      setRunHistory({
+        order,
+        runs: Array.isArray(json.data?.runs) ? json.data.runs : [],
+        approvalStatus: json.data?.selfApprovalStatus,
+        loading: false,
+        error: '',
+      });
+    } catch (requestError) {
+      if (requestId !== runHistoryRequestRef.current) return;
+      setRunHistory({
+        order,
+        runs: [],
+        loading: false,
+        error: requestError.message || 'Failed to load billing runs.',
+      });
+    }
+  };
+
+  const closeRunHistory = useCallback(() => {
+    runHistoryRequestRef.current += 1;
+    setRunHistory(null);
+  }, []);
+
   const submitDecision = async () => {
     if (!confirmation || submitting) return;
     const meta = ACTION_META[confirmation.action];
@@ -311,6 +383,15 @@ const SelfUseOrdersComp = () => {
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [confirmation, submitting]);
+
+  useEffect(() => {
+    if (!runHistory) return undefined;
+    const onKeyDown = (event) => {
+      if (event.key === 'Escape') closeRunHistory();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [closeRunHistory, runHistory]);
 
   const totalCount = pagination.total ?? orders.length;
   const isTyping = searchInput.trim() !== search; // debounce window still open
@@ -543,6 +624,13 @@ const SelfUseOrdersComp = () => {
                             >
                               <Eye className="h-4 w-4" />
                             </IconButton>
+                            <IconButton
+                              label="View billing runs"
+                              onClick={() => openRunHistory(order)}
+                              className="border-slate-200 text-slate-600 hover:border-indigo-200 hover:bg-indigo-50 hover:text-indigo-700"
+                            >
+                              <History className="h-4 w-4" />
+                            </IconButton>
                             {/* Approve: available when pending OR rejected (re-approve after mistake) */}
                             {(order.selfApprovalStatus === 'PENDING' || order.selfApprovalStatus === 'REJECTED') && (
                               <IconButton
@@ -592,6 +680,160 @@ const SelfUseOrdersComp = () => {
           }}
           className="mt-4"
         />
+      )}
+
+      {runHistory && (
+        <div
+          role="presentation"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-sm"
+          onClick={closeRunHistory}
+        >
+          <section
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="billing-runs-title"
+            className="flex max-h-[90vh] w-full max-w-5xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <header className="flex items-start justify-between gap-4 border-b border-slate-200 px-5 py-4 md:px-6">
+              <div>
+                <h2 id="billing-runs-title" className="text-lg font-semibold text-slate-900">
+                  Billing runs
+                </h2>
+                <p className="mt-1 text-sm text-slate-500">
+                  Order {runHistory.order.orderId || runHistory.order._id}
+                  {runHistory.approvalStatus && (
+                    <>
+                      {' · Approval Status: '}
+                      <span
+                        className={`font-semibold ${runHistory.approvalStatus === 'APPROVED'
+                            ? 'text-emerald-600'
+                            : runHistory.approvalStatus === 'REJECTED'
+                              ? 'text-rose-600'
+                              : 'text-slate-600'
+                          }`}
+                      >
+                        {runHistory.approvalStatus.toLowerCase()}
+                      </span>
+                    </>
+                  )}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={closeRunHistory}
+                aria-label="Close billing runs"
+                className="inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 hover:text-slate-800"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </header>
+
+            <div className="overflow-y-auto p-4 md:p-6">
+              {runHistory.loading ? (
+                <div className="flex items-center justify-center gap-3 py-20 text-sm font-medium text-slate-500">
+                  <Loader2 className="h-5 w-5 animate-spin text-indigo-500" />
+                  Loading billing runs…
+                </div>
+              ) : runHistory.error ? (
+                <div className="flex flex-col items-center gap-3 py-16 text-center">
+                  <AlertCircle className="h-8 w-8 text-rose-500" />
+                  <p className="text-sm font-medium text-rose-700">{runHistory.error}</p>
+                  <button
+                    type="button"
+                    onClick={() => openRunHistory(runHistory.order)}
+                    className="cursor-pointer rounded-lg border border-slate-200 px-3.5 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+                  >
+                    Try again
+                  </button>
+                </div>
+              ) : runHistory.runs.length === 0 ? (
+                <div className="py-16 text-center">
+                  <p className="font-semibold text-slate-800">No billing runs found</p>
+                  <p className="mt-1 text-sm text-slate-500">There are no recorded runs for this order.</p>
+                </div>
+              ) : (
+                <div className="space-y-4">
+                  {runHistory.runs.map((run) => (
+                    <article key={run._id} className="overflow-hidden rounded-xl border border-slate-200">
+                      <div className="border-b border-slate-100 bg-slate-50/70 p-4">
+                        <div className="flex flex-wrap items-start justify-between gap-3">
+                          <div>
+                            <h3 className="font-semibold text-slate-900">
+                              {formatBillingMonth(run.billingMonth, run.billingYear)}
+                            </h3>
+                            <p className="mt-1 text-xs text-slate-500">
+                              {run.trigger || '–'} trigger · Started {formatDateTime(run.createdAt) || '–'}
+                            </p>
+                          </div>
+                          <RunStatusBadge status={run.status} />
+                        </div>
+
+                        <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+                          {[
+                            ['Bills', run.billCount],
+                            ['Paid', run.paidCount],
+                            ['Skipped', run.skippedCount],
+                            ['Billed', formatINR(run.totalBillAmount)],
+                            ['Paid amount', formatINR(run.totalPaidAmount)],
+                            ['Skipped amount', formatINR(run.totalSkippedAmount)],
+                          ].map(([label, value]) => (
+                            <div key={label} className="rounded-lg border border-slate-200 bg-white px-3 py-2">
+                              <p className="text-[11px] font-medium text-slate-500">{label}</p>
+                              <p className="mt-0.5 truncate text-sm font-semibold tabular-nums text-slate-900" title={String(value ?? '–')}>
+                                {value ?? '–'}
+                              </p>
+                            </div>
+                          ))}
+                        </div>
+
+                        <div className="mt-3 flex flex-wrap gap-x-6 gap-y-1 text-xs text-slate-500">
+                          <span>Initiated by <strong className="font-medium text-slate-700">{run.initiatedBy?.name || '–'}</strong></span>
+                          <span>Approved by <strong className="font-medium text-slate-700">{run.approvedBy?.name || '–'}</strong></span>
+                          {run.approvedAt && <span>Approved {formatDateTime(run.approvedAt)}</span>}
+                        </div>
+                      </div>
+
+                      {Array.isArray(run.bills) && run.bills.length > 0 ? (
+                        <div className="overflow-x-auto">
+                          <table className="w-full min-w-190 text-left text-xs">
+                            <thead className="bg-white text-slate-500">
+                              <tr>
+                                {['Internal Circuit', 'Status', 'Bill amount', 'Existing payment', 'Details'].map((heading) => (
+                                  <th key={heading} className="px-4 py-2.5 font-semibold">{heading}</th>
+                                ))}
+                              </tr>
+                            </thead>
+                            <tbody>
+                              {run.bills.map((bill) => (
+                                <tr key={bill._id} className="border-t border-slate-100 align-top">
+                                  <td className="max-w-56 break-all px-4 py-3 font-medium text-slate-700">{bill.circuitKey || '–'}</td>
+                                  <td className="px-4 py-3"><RunStatusBadge status={bill.status} /></td>
+                                  <td className="whitespace-nowrap px-4 py-3 tabular-nums text-slate-700">{formatINR(bill.billAmount)}</td>
+                                  <td className="whitespace-nowrap px-4 py-3 tabular-nums text-slate-700">{formatINR(bill.paymentReceived)}</td>
+                                  {/* <td className="whitespace-nowrap px-4 py-3 text-slate-600">
+                                    {bill.paymentTransactionId?.transactionDate
+                                      ? formatDateTime(bill.paymentTransactionId.transactionDate)
+                                      : '–'}
+                                  </td> */}
+                                  <td className="max-w-64 px-4 py-3 text-slate-600">
+                                    {bill.skipReason || bill.paymentTransactionId?.notes || '–'}
+                                  </td>
+                                </tr>
+                              ))}
+                            </tbody>
+                          </table>
+                        </div>
+                      ) : (
+                        <p className="px-4 py-3 text-xs text-slate-500">No bill details for this run.</p>
+                      )}
+                    </article>
+                  ))}
+                </div>
+              )}
+            </div>
+          </section>
+        </div>
       )}
 
       {/* Confirmation dialog */}
