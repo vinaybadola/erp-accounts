@@ -405,7 +405,7 @@ function RemarksModal({ initialValue, onClose, onSuccess }) {
           </div>
           <button
             onClick={onClose}
-            className="w-8 h-8 flex items-center justify-center rounded-lg text-gray-400 hover:text-gray-700 hover:bg-gray-100 transition-colors"
+            className="cursor-pointer w-8 h-8 flex items-center justify-center rounded-lg text-gray-400 hover:text-gray-700 hover:bg-gray-100 transition-colors"
           >
             ✕
           </button>
@@ -431,14 +431,14 @@ function RemarksModal({ initialValue, onClose, onSuccess }) {
             <button
               type="button"
               onClick={onClose}
-              className="flex-1 px-4 py-2 rounded-lg text-sm font-bold text-gray-600 border border-gray-200 hover:bg-gray-50 transition-colors"
+              className="cursor-pointer flex-1 px-4 py-2 rounded-lg text-sm font-bold text-gray-600 border border-gray-200 hover:bg-gray-50 transition-colors"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={submitting || !remarks.trim()}
-              className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-sm font-bold text-white bg-amber-500 hover:bg-amber-600 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+              className="cursor-pointer flex-1 inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-sm font-bold text-white bg-amber-500 hover:bg-amber-600 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {submitting ? (
                 <>
@@ -472,7 +472,7 @@ function RemarksBanner({ remarks, onEdit }) {
       <button
         type="button"
         onClick={onEdit}
-        className="shrink-0 inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold bg-white text-yellow-700 border border-yellow-300 hover:bg-yellow-100 transition-colors"
+        className="cursor-pointer shrink-0 inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold bg-white text-yellow-700 border border-yellow-300 hover:bg-yellow-100 transition-colors"
       >
         ✏️ Edit Remark
       </button>
@@ -550,7 +550,7 @@ function LedgerTable({ entries, isEditMode, monthlyBillingId, onRefresh, onEditE
                       ? '—' : gst > 0 ? fmtINR(gst) : '—'}
                     </td>
                     <td className="px-4 py-3 text-gray-800 font-semibold text-sm tabular-nums">{fmtINR(e.totalAmount)}</td>
-                    <td className="px-4 py-3 text-gray-400 text-xs max-w-[180px]">{e.notes ?? '—'}</td>
+                    <td className="px-4 py-3 text-gray-400 text-xs max-w-45">{e.notes ?? '—'}</td>
 
                     {isEditMode && (
                       <td className="px-4 py-3">
@@ -558,7 +558,7 @@ function LedgerTable({ entries, isEditMode, monthlyBillingId, onRefresh, onEditE
                           {(e.type !== 'OPENING_ADJUSTMENT') && (
                             <button
                               onClick={() => onEditEntry(e)}
-                              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-bold bg-gray-100 text-gray-600 hover:bg-gray-200 transition-colors whitespace-nowrap"
+                              className="cursor-pointer inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-bold bg-gray-100 text-gray-600 hover:bg-gray-200 transition-colors whitespace-nowrap"
                             >
                               ✏️ Edit
                             </button>
@@ -567,7 +567,7 @@ function LedgerTable({ entries, isEditMode, monthlyBillingId, onRefresh, onEditE
                           {isTdsProvision && (
                             <button
                               onClick={() => setShowMoveFor(e._id)}
-                              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-bold bg-blue-50 text-blue-600 border border-blue-200 hover:bg-blue-100 transition-colors whitespace-nowrap"
+                              className="cursor-pointer inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-bold bg-blue-50 text-blue-600 border border-blue-200 hover:bg-blue-100 transition-colors whitespace-nowrap"
                             >
                               ✅ Move
                             </button>
@@ -965,7 +965,7 @@ function EntryForm({ monthlyBillingId, isEditMode, onSuccess, monthBounds, editi
             <button
               type="button"
               onClick={onOpenRemarksModal}
-              className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 transition-colors"
+              className="cursor-pointer inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 transition-colors"
             >
               {remarks ? '✏️ Edit Remark' : '+ Add Remarks'}
             </button>
@@ -1160,7 +1160,7 @@ function EntryForm({ monthlyBillingId, isEditMode, onSuccess, monthBounds, editi
           <button
             type="submit"
             disabled={submitting}
-            className={`inline-flex items-center gap-2 px-6 py-2 rounded-lg text-sm font-bold text-white transition-all disabled:opacity-50 disabled:cursor-not-allowed ${cfg.btnBg}`}
+            className={`cursor-pointer inline-flex items-center gap-2 px-6 py-2 rounded-lg text-sm font-bold text-white transition-all disabled:opacity-50 disabled:cursor-not-allowed ${cfg.btnBg}`}
           >
             {submitting ? (
               <>
@@ -1180,7 +1180,7 @@ function EntryForm({ monthlyBillingId, isEditMode, onSuccess, monthBounds, editi
             <button
               type="button"
               onClick={onCancelEdit}
-              className="px-4 py-2 rounded-lg text-sm font-bold text-gray-600 border border-gray-200 hover:bg-gray-50 transition-colors"
+              className="cursor-pointer px-4 py-2 rounded-lg text-sm font-bold text-gray-600 border border-gray-200 hover:bg-gray-50 transition-colors"
             >
               Cancel
             </button>
@@ -1260,7 +1260,7 @@ function BillPanel({ billId, isEditMode, monthBounds }) {
         <div>
           <p className="font-bold mb-1">Failed to load</p>
           <p className="text-red-400 mb-3">{error}</p>
-          <button onClick={load} className="px-4 py-1.5 bg-red-500 text-white rounded-lg text-xs font-bold hover:bg-red-600 transition-colors">
+          <button onClick={load} className="cursor-pointer px-4 py-1.5 bg-red-500 text-white rounded-lg text-xs font-bold hover:bg-red-600 transition-colors">
             Retry
           </button>
         </div>
@@ -1309,7 +1309,7 @@ function BillTabs({ billIds, activeTab, setActiveTab }) {
         <button
           key={id}
           onClick={() => setActiveTab(i)}
-          className={`inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-sm font-semibold transition-all border ${activeTab === i
+          className={`cursor-pointer inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-sm font-semibold transition-all border ${activeTab === i
             ? 'bg-gray-900 text-white border-gray-900 shadow-sm'
             : 'bg-white text-gray-500 border-gray-200 hover:border-gray-300 hover:text-gray-700'
             }`}
@@ -1318,9 +1318,9 @@ function BillTabs({ billIds, activeTab, setActiveTab }) {
             {i + 1}
           </span>
           Bill {i + 1}
-          <span className={`font-mono text-[11px] ${activeTab === i ? 'text-gray-400' : 'text-gray-300'}`}>
+          {/* <span className={`font-mono text-[11px] ${activeTab === i ? 'text-gray-400' : 'text-gray-300'}`}>
             …{id.slice(-5)}
-          </span>
+          </span> */}
         </button>
       ))}
     </div>
@@ -1365,19 +1365,17 @@ const LedgerUpdateEntry = () => {
             <button
               onClick={() => router.back()}
               aria-label="Go back"
-              className="w-9 h-9 flex items-center justify-center rounded-lg border border-gray-200 bg-white shadow-sm text-gray-500 hover:text-gray-800 hover:border-gray-300 transition-all"
+              className="cursor-pointer w-9 h-9 flex items-center justify-center rounded-lg border border-gray-200 bg-white shadow-sm text-gray-500 hover:text-gray-800 hover:border-gray-300 transition-all"
             >
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M15 18l-6-6 6-6" />
               </svg>
             </button>
             <div>
-              <p className="text-[11px] text-gray-400 font-semibold uppercase tracking-widest leading-none mb-0.5">
-                Billing / Ledger
-              </p>
               <h1 className="text-lg font-extrabold text-gray-800 leading-tight">
-                {month ? `${month} — Ledger Entry` : 'Ledger Entry'}
+                {month ? `${month} — Month Transactions` : 'Month Transactions'}
               </h1>
+              
             </div>
           </div>
 

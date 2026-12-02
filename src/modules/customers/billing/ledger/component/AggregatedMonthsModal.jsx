@@ -1,7 +1,7 @@
 'use client'
 import React, { useEffect } from 'react'
 import { createPortal } from 'react-dom'
-import { X, Calendar } from 'lucide-react'
+import { X, Calendar, Calculator } from 'lucide-react'
 
 const MONTH_NAMES = [
   'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
@@ -20,7 +20,9 @@ const fmtDate = (iso) => {
   return `${String(d.getDate()).padStart(2, '0')}-${String(d.getMonth() + 1).padStart(2, '0')}-${d.getFullYear()}`
 }
 
-const AggregatedMonthsModal = ({ aggregatedMonths = [], monthYear, totalDays, onClose }) => {
+const AggregatedMonthsModal = ({ aggregatedMonths = [], monthYear, totalDays, onClose, isAdmin, onManualUpdate }) => {
+  const showManualUpdate = isAdmin && typeof onManualUpdate === 'function'
+
   useEffect(() => {
     const handleKey = (e) => { if (e.key === 'Escape') onClose() }
     document.addEventListener('keydown', handleKey)
@@ -78,7 +80,8 @@ const AggregatedMonthsModal = ({ aggregatedMonths = [], monthYear, totalDays, on
           <button
             type="button"
             onClick={onClose}
-            className="w-7 h-7 flex items-center justify-center bg-orange-100 hover:bg-orange-200 rounded-lg transition-colors"
+            aria-label="Close aggregated months breakdown"
+            className="w-7 h-7 flex cursor-pointer items-center justify-center rounded-lg bg-orange-100 transition-colors hover:bg-orange-200"
           >
             <X className="w-4 h-4 text-orange-600" />
           </button>
@@ -118,6 +121,11 @@ const AggregatedMonthsModal = ({ aggregatedMonths = [], monthYear, totalDays, on
                 <th className="px-4 py-3 text-center text-xs font-bold text-orange-800 uppercase tracking-wider whitespace-nowrap">
                   Prorated
                 </th>
+                {showManualUpdate && (
+                  <th className="px-4 py-3 text-center text-xs font-bold text-orange-800 uppercase tracking-wider whitespace-nowrap">
+                    Actions
+                  </th>
+                )}
               </tr>
             </thead>
 
@@ -125,7 +133,7 @@ const AggregatedMonthsModal = ({ aggregatedMonths = [], monthYear, totalDays, on
             <tbody className="bg-white">
               {aggregatedMonths.length === 0 ? (
                 <tr>
-                  <td colSpan={9} className="px-4 py-12 text-center text-sm text-slate-400">
+                  <td colSpan={showManualUpdate ? 10 : 9} className="px-4 py-12 text-center text-sm text-slate-400">
                     No aggregated month data available.
                   </td>
                 </tr>
@@ -214,20 +222,36 @@ const AggregatedMonthsModal = ({ aggregatedMonths = [], monthYear, totalDays, on
                                 </span>
                               )}
                             </td>
+
+                            {showManualUpdate && (
+                              <td className="px-4 py-3 text-center">
+                                {bill._id && (
+                                  <button
+                                    type="button"
+                                    title={`Update billing for ${monthLabel}`}
+                                    aria-label={`Update billing for ${monthLabel}`}
+                                    onClick={() => onManualUpdate(bill)}
+                                    className="inline-flex cursor-pointer items-center justify-center rounded-lg border border-amber-200 bg-amber-50 p-2 text-amber-700 shadow-sm transition-all hover:border-amber-300 hover:bg-amber-100 hover:shadow"
+                                  >
+                                    <Calculator className="h-4 w-4" />
+                                  </button>
+                                )}
+                              </td>
+                            )}
                           </tr>
                         ))
                       ) : (
                         <tr className="border-b border-slate-100">
                           <td className="px-4 py-3 font-semibold text-slate-900">{monthLabel}</td>
                           <td className="px-4 py-3 text-center text-slate-500">{am.billingDays}</td>
-                          <td colSpan={7} className="px-4 py-3 text-xs text-slate-400">No bills for this month.</td>
+                          <td colSpan={showManualUpdate ? 8 : 7} className="px-4 py-3 text-xs text-slate-400">No bills for this month.</td>
                         </tr>
                       )}
 
                       {/* Subtle month-group separator (not after last group) */}
                       {amIdx < aggregatedMonths.length - 1 && (
                         <tr>
-                          <td colSpan={9} className="p-0">
+                          <td colSpan={showManualUpdate ? 10 : 9} className="p-0">
                             <div style={{ height: 1, background: '#fed7aa', opacity: 0.6 }} />
                           </td>
                         </tr>
@@ -260,6 +284,7 @@ const AggregatedMonthsModal = ({ aggregatedMonths = [], monthYear, totalDays, on
                   ₹{fmt(grandTotal)}
                 </td>
                 <td className="px-4 py-3" />
+                {showManualUpdate && <td className="px-4 py-3" />}
               </tr>
             </tfoot>
           </table>

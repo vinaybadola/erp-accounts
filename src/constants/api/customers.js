@@ -37,6 +37,7 @@ export const CUSTOMER_API = {
     monthly: {
       generate: '/billing/sale/monthly/generate',
       detail: '/billing/sale/monthly',
+      manual: '/billing/sale/monthly/manual',
       remarks: '/billing/sale/monthly/remarks',
       sync: '/billing/sale/monthly/sync',
     },

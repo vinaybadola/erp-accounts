@@ -1,13 +1,14 @@
 'use client'
 import React, { useState } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
-import { Eye, Pencil, FileText, ArrowLeft, CheckCheck, Info, RefreshCw, Loader2 } from 'lucide-react'
+import { Eye, Pencil, FileText, ArrowLeft, CheckCheck, Info, RefreshCw, Loader2, X, Calculator } from 'lucide-react'
 import { toast } from 'react-hot-toast'
 import { enrichOutstandingLedger } from '../helpers/buildOutstandingLedger'
 import AggregatedMonthsModal from './AggregatedMonthsModal'
 import AdjustmentAmountModal from './OpeningAdjustmentModal'
 import { roundUp } from '../../shared/constants'
 import { ROUTES } from '@/constants/routes'
+import { API_ENDPOINTS } from '@/constants/api'
 import { API_BACKEND_URL } from '@/config/getEnvVariables'
 import { usePermissions } from '@/context/PermissionContext'
 
@@ -44,7 +45,7 @@ const normalizeRow = (item) => {
     cgst: item.cgst ?? 0,
     sgst: item.sgst ?? 0,
     igst: item.igst ?? 0,
-    basicGst: item.totalPlusGst ?? item.totalWithGst ?? item.basicGst ?? 0,
+    basicGst: item.totalPlusGst ?? item.totalWithGst ?? item.totalAmount ?? item.basicGst ?? 0,
     miscBill: item.miscPlusGst ?? item.miscSell ?? item.miscBill ?? 0,
     netBilling: item.netBilling ?? 0,
     receiptAmount: item.receiptAmount ?? 0,
@@ -62,9 +63,10 @@ const normalizeRow = (item) => {
   }
 }
 
-const DaysCell = ({ item }) => {
+const DaysCell = ({ item, isAdmin, onManualUpdate }) => {
   const [open, setOpen] = useState(false)
-  const hasAggregated = item.aggregatedMonths && item.aggregatedMonths.length > 1
+  const hasAggregated = item.aggregatedMonths?.length > 1 ||
+    (isCombinedBill(item) && item.aggregatedMonths?.length > 0)
 
   return (
     <td className="px-3 py-3 text-center font-bold text-slate-700">
@@ -88,6 +90,11 @@ const DaysCell = ({ item }) => {
                 monthYear={item.monthYear}
                 totalDays={item.billingDays}
                 onClose={() => setOpen(false)}
+                isAdmin={isAdmin}
+                onManualUpdate={(bill) => {
+                  setOpen(false)
+                  onManualUpdate(normalizeRow(bill))
+                }}
               />
             )}
           </>
@@ -118,7 +125,7 @@ export const LEDGER_COLUMNS = [
   { id: 'actions', label: 'Actions', align: 'center', order: 20 },
 ]
 
-const renderRowCell = (id, item, router, userData) => {
+const renderRowCell = (id, item, router, userData, onManualUpdate) => {
   const currentLoginEmployee = userData?.employeeCode;
 
   const EMPLOYEES_EXCLUDED_FROM_EDIT_LEDGER = [
@@ -307,6 +314,17 @@ const renderRowCell = (id, item, router, userData) => {
               </button>
             )}
 
+            {userData?.role === 'Admin' && !isCombinedBill(item) && getMonthlyBillingId(item) && (
+              <button
+                type="button"
+                title="Update billing manually"
+                aria-label={`Update billing manually for ${item.monthYear}`}
+                onClick={onManualUpdate}
+                className="cursor-pointer rounded-lg border border-amber-200 bg-amber-50 p-2 text-amber-700 shadow-sm transition-all hover:border-amber-300 hover:bg-amber-100 hover:shadow"
+              >
+                <Calculator className="h-4 w-4" />
+              </button>
+            )}
           </div>
         </td>
       )
@@ -314,6 +332,167 @@ const renderRowCell = (id, item, router, userData) => {
     default:
       return <td key={id} className="px-3 py-3" />
   }
+}
+
+const getMonthlyBillingId = (item) => {
+  const id = item.monthlyBillingId ?? item._id ?? item.id
+  if (id) return id
+  return item.billIds?.length === 1 ? item.billIds[0] : null
+}
+
+const isCombinedBill = (item) =>
+  item.hasMultipleBills === true ||
+  item.billIds?.length > 1 ||
+  item.aggregatedMonths?.length > 1
+
+const ManualBillingUpdateModal = ({ item, onClose, onSuccess }) => {
+  const [basicAmount, setBasicAmount] = useState(String(item.basicBill ?? 0))
+  const [loading, setLoading] = useState(false)
+  const monthlyBillingId = getMonthlyBillingId(item)
+  const parsedBasicAmount = Number(basicAmount)
+  const validBasicAmount = basicAmount.trim() !== '' && Number.isFinite(parsedBasicAmount) && parsedBasicAmount >= 0
+  const hasIgst = Number(item.igst) > 0
+  const hasSplitGst = !hasIgst && (Number(item.cgst) > 0 || Number(item.sgst) > 0)
+  const cgstRate = hasSplitGst && Number(item.cgst) > 0 ? 0.09 : 0
+  const sgstRate = hasSplitGst && Number(item.sgst) > 0 ? 0.09 : 0
+  const igstRate = hasIgst ? 0.18 : 0
+  const cgst = validBasicAmount ? Number((parsedBasicAmount * cgstRate).toFixed(2)) : 0
+  const sgst = validBasicAmount ? Number((parsedBasicAmount * sgstRate).toFixed(2)) : 0
+  const igst = validBasicAmount ? Number((parsedBasicAmount * igstRate).toFixed(2)) : 0
+  const gstTotal = cgst + sgst + igst
+  const currentGstTotal = Number(item.cgst || 0) + Number(item.sgst || 0) + Number(item.igst || 0)
+  const currentBasicPlusGst = item.totalPlusGst ?? item.totalWithGst ??
+    (Number(item.basicGst) > 0 ? item.basicGst : Number(item.basicBill || 0) + currentGstTotal)
+
+  const handleSubmit = async (event) => {
+    event.preventDefault()
+    if (!monthlyBillingId || !validBasicAmount || loading) return
+
+    setLoading(true)
+    try {
+      const response = await fetch(
+        `${API_BACKEND_URL}${API_ENDPOINTS.customers.billing.monthly.manual}/${monthlyBillingId}`,
+        {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'include',
+          body: JSON.stringify({ basicAmount: parsedBasicAmount }),
+        }
+      )
+      const result = await response.json().catch(() => ({}))
+      if (!response.ok) throw new Error(result?.message || `Request failed (${response.status})`)
+
+      toast.success('Billing updated successfully.')
+      await onSuccess()
+    } catch (error) {
+      toast.error(error.message || 'Failed to update billing.')
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/55 p-4 backdrop-blur-sm" role="presentation">
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="manual-billing-title"
+        className="w-full max-w-xl overflow-hidden rounded-2xl bg-white shadow-2xl ring-1 ring-black/5"
+      >
+        <div className="flex items-center justify-between border-b border-slate-100 bg-slate-50/80 px-5 py-4 sm:px-6">
+          <div className="flex items-center gap-3">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-100 text-indigo-700">
+              <Calculator className="h-5 w-5" />
+            </div>
+            <div>
+              <h2 id="manual-billing-title" className="text-lg font-bold tracking-tight text-slate-900">Update billing</h2>
+              <p className="mt-0.5 text-sm text-slate-500">Manual adjustment <span className="mx-1 text-slate-300">·</span>{item.monthYear}</p>
+            </div>
+          </div>
+          <button type="button" onClick={onClose} aria-label="Close" className="cursor-pointer rounded-lg p-2 text-slate-400 transition-colors hover:bg-slate-200/70 hover:text-slate-700">
+            <X className="h-5 w-5" />
+          </button>
+        </div>
+
+        <form onSubmit={handleSubmit}>
+          <div className="max-h-[75vh] space-y-5 overflow-y-auto px-5 py-5 sm:px-6">
+            <section aria-label="Current billing">
+              <div className="mb-2.5 flex items-center justify-between">
+                <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500">Current billing</h3>
+                <span className="rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-semibold text-slate-500">
+                  {igstRate ? 'IGST 18%' : cgstRate || sgstRate ? 'CGST + SGST 18%' : 'No GST'}
+                </span>
+              </div>
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                <div className="rounded-xl border border-slate-200 bg-white p-3.5">
+                  <p className="text-xs font-medium text-slate-500">Basic amount</p>
+                  <p className="mt-1 text-lg font-bold tabular-nums text-slate-900">₹{fmt(Number(item.basicBill || 0))}</p>
+                </div>
+                <div className="rounded-xl border border-slate-200 bg-white p-3.5">
+                  <p className="mb-2 text-xs font-medium text-slate-500">GST breakdown</p>
+                  <div className="space-y-1 text-xs tabular-nums">
+                    <div className="flex justify-between text-slate-600"><span>CGST</span><span>₹{fmt(Number(item.cgst || 0))}</span></div>
+                    <div className="flex justify-between text-slate-600"><span>SGST</span><span>₹{fmt(Number(item.sgst || 0))}</span></div>
+                    <div className="flex justify-between text-slate-600"><span>IGST</span><span>₹{fmt(Number(item.igst || 0))}</span></div>
+                    <div className="flex justify-between border-t border-slate-100 pt-1.5 font-semibold text-slate-800"><span>GST total</span><span>₹{fmt(currentGstTotal)}</span></div>
+                  </div>
+                </div>
+                <div className="rounded-xl border border-indigo-100 bg-indigo-50/60 p-3.5">
+                  <p className="text-xs font-medium text-indigo-700">Basic + GST</p>
+                  <p className="mt-1 text-lg font-bold tabular-nums text-indigo-900">₹{fmt(Number(currentBasicPlusGst))}</p>
+                </div>
+              </div>
+            </section>
+
+            <section>
+              <label htmlFor="manual-basic-amount" className="mb-2 block text-sm font-semibold text-slate-800">
+                New basic amount
+              </label>
+              <div className="flex items-center rounded-xl border border-slate-300 bg-white px-3 transition focus-within:border-indigo-500 focus-within:ring-4 focus-within:ring-indigo-100">
+                <span className="mr-2 text-sm font-semibold text-slate-400">₹</span>
+                <input
+                  id="manual-basic-amount"
+                  type="number"
+                  min="0"
+                  step="0.01"
+                  value={basicAmount}
+                  onChange={(event) => setBasicAmount(event.target.value)}
+                  className="w-full border-0 bg-transparent py-3 text-base font-semibold tabular-nums text-slate-900 outline-none"
+                  required
+                />
+              </div>
+            </section>
+
+            <section className="overflow-hidden rounded-xl border border-indigo-100 bg-linear-to-br from-indigo-50 to-blue-50">
+              <div className="flex items-center justify-between border-b border-indigo-100/80 px-4 py-3">
+                <h3 className="text-sm font-bold text-indigo-950">Updated amount preview</h3>
+                <span className="rounded-full bg-white/80 px-2.5 py-1 text-[11px] font-semibold text-indigo-700">Live calculation</span>
+              </div>
+              <div className="space-y-2.5 px-4 py-3.5 text-sm">
+                {cgstRate > 0 && <div className="flex justify-between text-slate-600"><span>CGST (9%)</span><span className="tabular-nums">₹{fmt(cgst)}</span></div>}
+                {sgstRate > 0 && <div className="flex justify-between text-slate-600"><span>SGST (9%)</span><span className="tabular-nums">₹{fmt(sgst)}</span></div>}
+                {igstRate > 0 && <div className="flex justify-between text-slate-600"><span>IGST (18%)</span><span className="tabular-nums">₹{fmt(igst)}</span></div>}
+                <div className="flex justify-between border-t border-indigo-100 pt-2.5 font-semibold text-slate-700"><span>GST total</span><span className="tabular-nums">₹{fmt(gstTotal)}</span></div>
+                <div className="flex items-end justify-between pt-0.5">
+                  <span className="font-semibold text-indigo-950">Basic + GST</span>
+                  <span className="text-xl font-extrabold tabular-nums text-indigo-950">₹{fmt(validBasicAmount ? parsedBasicAmount + gstTotal : 0)}</span>
+                </div>
+              </div>
+            </section>
+          </div>
+
+          <div className="flex justify-end gap-3 border-t border-slate-100 bg-slate-50/60 px-5 py-4 sm:px-6">
+            <button type="button" onClick={onClose} disabled={loading} className="cursor-pointer rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-600 transition-colors hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50">
+              Cancel
+            </button>
+            <button type="submit" disabled={!validBasicAmount || loading} className="cursor-pointer rounded-lg bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50">
+              {loading ? 'Updating…' : 'Update billing'}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  )
 }
 
 // ─── FOOTER CELL RENDERER ─────────────────────────────────────────────────────
@@ -344,15 +523,24 @@ const renderFooterCell = (id, t) => {
 }
 
 // ─── ROW COMPONENT ────────────────────────────────────────────────────────────
-const LedgerRow = ({ item: rawItem, visibleDefs, userData }) => {
+const LedgerRow = ({ item: rawItem, visibleDefs, userData, onManualUpdate }) => {
   const router = useRouter()
   const item = normalizeRow(rawItem)
 
   return (
     <tr className="hover:bg-blue-50/20 transition-colors border-b border-slate-100">
       {visibleDefs.map(({ id }) => {
-        if (id === 'days') return <DaysCell key={id} item={item} />
-        return renderRowCell(id, item, router, userData)
+        if (id === 'days') {
+          return (
+            <DaysCell
+              key={id}
+              item={item}
+              isAdmin={userData?.role === 'Admin'}
+              onManualUpdate={onManualUpdate}
+            />
+          )
+        }
+        return renderRowCell(id, item, router, userData, () => onManualUpdate(item))
       })}
     </tr>
   )
@@ -532,6 +720,7 @@ const LedgerTable = ({
   syncEndpoint,
   onRefetch,
 }) => {
+  const [manualUpdateItem, setManualUpdateItem] = useState(null)
   const rawRows = data?.data?.data ?? data?.data ?? data ?? []
   const apiTotals = data?.data?.totals ?? data?.totals ?? {}
   const { rows, totals } = enrichOutstandingLedger(rawRows, apiTotals)
@@ -584,12 +773,24 @@ const LedgerTable = ({
                 item={item}
                 visibleDefs={visibleDefs}
                 userData={userData}
+                onManualUpdate={setManualUpdateItem}
               />
             ))}
           </tbody>
           <LedgerFooter totals={totals} visibleDefs={visibleDefs} />
         </table>
       </div>
+      {manualUpdateItem && (
+        <ManualBillingUpdateModal
+          item={manualUpdateItem}
+          onClose={() => setManualUpdateItem(null)}
+          onSuccess={async () => {
+            setManualUpdateItem(null)
+            if (onRefetch) await onRefetch()
+            else if (typeof window !== 'undefined') window.location.reload()
+          }}
+        />
+      )}
     </div>
   )
 }

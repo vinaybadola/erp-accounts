@@ -192,7 +192,7 @@ async function postMonthlyRemarks(billId, remarks) {
   const res = await fetch(
     `${API_BACKEND_URL}${API_ENDPOINTS.customers.billing.monthly.remarks}/${billId}`,
     {
-      method: 'PATCH', headers: apiHeaders(), credentials: 'include',
+      method: 'POST', headers: apiHeaders(), credentials: 'include',
       body: JSON.stringify({ remarks }),
     },
   );
