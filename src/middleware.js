@@ -8,7 +8,11 @@ export function middleware(req) {
   const isPublicPath = pathname === ROUTES.core.home;
 
   if (isPublicPath && token) {
-    return NextResponse.redirect(new URL(ROUTES.customers.billing.pcdClosure.root, req.url));
+    const selectedModule = req.cookies.get("selectedModule")?.value;
+    const landingRoute = selectedModule === "purchase"
+      ? ROUTES.purchase.locClosure.root
+      : ROUTES.customers.billing.pcdClosure.root;
+    return NextResponse.redirect(new URL(landingRoute, req.url));
   }
 
   if (!isPublicPath && !token) {

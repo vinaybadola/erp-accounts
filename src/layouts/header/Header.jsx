@@ -8,12 +8,12 @@ import { ModuleSwitcher } from "./components/NavBar/ModuleSwitcher";
 import {
     DEFAULT_MODULE,
     MODULES,
+    MODULE_DEFAULT_ROUTE,
     SELECTED_MODULE_STORAGE_KEY,
     getModuleFromPath,
 } from "./components/NavBar/modules";
 import { usePermissions } from "@/context/PermissionContext";
 import ZoomButtons from "./components/zoom/ZoomButton";
-import { ROUTES } from "@/constants/routes";
 
 const Header = () => {
     const { userData } = usePermissions();
@@ -29,17 +29,25 @@ const Header = () => {
         if (fromPath) {
             setSelectedModule(fromPath);
             localStorage.setItem(SELECTED_MODULE_STORAGE_KEY, fromPath);
+            document.cookie = `${SELECTED_MODULE_STORAGE_KEY}=${fromPath}; Path=/; Max-Age=31536000; SameSite=Lax`;
             return;
         }
         const stored = localStorage.getItem(SELECTED_MODULE_STORAGE_KEY);
         if (stored && MODULES.some((m) => m.key === stored)) {
             setSelectedModule(stored);
+            document.cookie = `${SELECTED_MODULE_STORAGE_KEY}=${stored}; Path=/; Max-Age=31536000; SameSite=Lax`;
         }
     }, [pathname]);
 
     const handleModuleSelect = (key) => {
         setSelectedModule(key);
         localStorage.setItem(SELECTED_MODULE_STORAGE_KEY, key);
+        document.cookie = `${SELECTED_MODULE_STORAGE_KEY}=${key}; Path=/; Max-Age=31536000; SameSite=Lax`;
+    };
+
+    const handleTitleClick = () => {
+        const activeModule = getModuleFromPath(pathname) ?? selectedModule;
+        window.location.href = MODULE_DEFAULT_ROUTE[activeModule] ?? MODULE_DEFAULT_ROUTE[DEFAULT_MODULE];
     };
 
     if (!userData) {
@@ -56,7 +64,7 @@ const Header = () => {
                     <div className="flex items-center gap-4">
                         <div
                             className="text-lg font-bold cursor-pointer hover:text-orange-300 transition"
-                            onClick={() => (window.location.href = ROUTES.customers.billing.pcdClosure.root)}
+                            onClick={handleTitleClick}
                         >
                             Netra Account
                         </div>
